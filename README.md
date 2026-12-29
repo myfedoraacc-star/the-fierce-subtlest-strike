@@ -9,7 +9,7 @@ npm start        # then open http://localhost:8000
 npm test         # needs Node 20 or newer
 ```
 
-On Android, install [strike.apk](https://github.com/myfedoraacc-star/the-fierce-subtlest-strike/releases/latest/download/strike.apk) (Android 10 or newer). On an iPhone, put this folder on a static HTTPS host and add the page to the Home Screen.
+On Android, install [strike.apk](https://github.com/myfedoraacc-star/the-fierce-subtlest-strike/raw/main/download/strike.apk) (Android 10 or newer). On an iPhone, put this folder on a static HTTPS host and add the page to the Home Screen.
 
 `android/build.sh` builds an unsigned APK. Sign every version with the same key, or Android refuses to update the installed app. The key is not in this repo and must never be.
 
