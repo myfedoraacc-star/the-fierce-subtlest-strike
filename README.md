@@ -9,7 +9,9 @@ npm start        # then open http://localhost:8000
 npm test         # needs Node 20 or newer
 ```
 
-To use it on a phone, put this folder on any static HTTPS host (for example Cloudflare Pages, no build command), open the address in Chrome and choose "Add to Home screen".
+On Android, install [strike.apk](https://github.com/myfedoraacc-star/the-fierce-subtlest-strike/releases/latest/download/strike.apk) (Android 10 or newer). On an iPhone, put this folder on a static HTTPS host and add the page to the Home Screen.
+
+`android/build.sh` builds an unsigned APK. Sign every version with the same key, or Android refuses to update the installed app. The key is not in this repo and must never be.
 
 ## Files
 
@@ -17,6 +19,7 @@ To use it on a phone, put this folder on any static HTTPS host (for example Clou
 - `logic.js`: progression, missed prayers, clean days.
 - `search.js`, `library.js`: keyword and meaning search.
 - `embeddings.bin`: one small vector per text. Run `npm install && npm run embed` after changing the sources.
+- `android/`: the Android app around the same files, with an emulator test.
 - `extension/`: Strike Guard, a browser extension for the laptop.
 
 ## The library
