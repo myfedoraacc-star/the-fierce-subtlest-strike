@@ -1,0 +1,46 @@
+{
+    "manifest_version": 3,
+    "name": "Strike Guard",
+    "description": "Covers pictures and videos of women, and sexual content, in solid black. Based on HaramBlur 0.2.6.",
+    "version": "1.0.0",
+    "permissions": [
+        "storage",
+        "offscreen",
+        "contextMenus"
+    ],
+    "action": {
+        "default_title": "Strike Guard",
+        "default_popup": "src/popup.html"
+    },
+    "minimum_chrome_version": "109",
+    "background": {
+        "service_worker": "src/background.js"
+    },
+    "icons": {
+        "48": "src/assets/hb-icon-48.png",
+        "128": "src/assets/hb-icon-128.png"
+    },
+    "content_scripts": [
+        {
+            "js": [
+                "dist/content.js"
+            ],
+            "matches": [
+                "https://*/*",
+                "http://*/*"
+            ],
+            "run_at": "document_start"
+        }
+    ],
+    "web_accessible_resources": [
+        {
+            "resources": [
+                "src/assets/*"
+            ],
+            "matches": [
+                "https://*/*",
+                "http://*/*"
+            ]
+        }
+    ]
+}

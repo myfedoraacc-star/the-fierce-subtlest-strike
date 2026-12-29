@@ -1,0 +1,15 @@
+{
+  "name": "the-fierce-subtlest-strike",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test test.js",
+    "start": "python3 -m http.server 8000",
+    "embed": "node scripts/build-embeddings.mjs"
+  },
+  "devDependencies": {
+    "@fontsource-variable/archivo": "^6.0.1",
+    "@fontsource/amiri": "^6.0.0",
+    "@huggingface/transformers": "^4.4.0"
+  }
+}
