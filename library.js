@@ -1,6 +1,6 @@
 // Downloads the texts once, keeps them on the device and answers searches off the main thread.
 import { SOURCES, ARABIC_URL, toDocs, buildIndex, search, gradeLabel, MODEL, QUERY_PREFIX, DIM } from './search.js';
-const TRANSFORMERS = 'https://cdn.jsdelivr.net/npm/@huggingface/transformers@4.4.0/dist/transformers.min.js';
+const TRANSFORMERS = 'https://cdn.jsdelivr.net/npm/@huggingface/transformers@4.4.0/dist/transformers.min.js'; // android/build.sh swaps in a bundled copy
 const EMBEDDINGS = new URL('./embeddings.bin', import.meta.url).href;
 const CACHE = 'library-1';
 let index, arabic, vectors, embed;

@@ -1,0 +1,33 @@
+name: Android check
+on: { push: { branches: [main] }, workflow_dispatch: }
+permissions: { contents: read }
+jobs:
+  phone:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: node --test test.js
+      - name: Build a test APK
+        run: |
+          export PATH="$PATH:$(ls -d $ANDROID_HOME/build-tools/34* | tail -1)"
+          yes | $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager "platforms;android-34" > /dev/null
+          curl -sfo r8.jar https://dl.google.com/dl/android/maven2/com/android/tools/r8/8.9.35/r8-8.9.35.jar
+          ANDROID_JAR=$ANDROID_HOME/platforms/android-34/android.jar D8_JAR=$PWD/r8.jar android/build.sh 1 test.apk --debug-mode
+          keytool -genkeypair -keystore t.jks -storepass android -alias t -dname CN=test -keyalg RSA
+          apksigner sign --ks t.jks --ks-pass pass:android test.apk
+          npm install --no-save playwright@1.57
+      - run: echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm.rules && sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          arch: x86_64
+          target: google_apis
+          ram-size: 6144M
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim
+          script: adb install test.apk && node android/smoke.mjs
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with: { name: screenshots, path: shot-*.png }

@@ -1,5 +1,5 @@
 // Makes the app open without internet. Texts and the model keep their own caches.
-const CACHE = 'app-1';
+const CACHE = 'app-2';
 const FILES = ['./', 'index.html', 'style.css', 'app.js', 'logic.js', 'content.js', 'search.js', 'library.js', 'manifest.webmanifest', 'icon.svg', 'icon-192.png', 'icon-512.png', 'vendor/archivo.woff2', 'vendor/amiri.woff2'];
 addEventListener('install', e => e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => skipWaiting())));
 addEventListener('activate', e => e.waitUntil(clients.claim()));

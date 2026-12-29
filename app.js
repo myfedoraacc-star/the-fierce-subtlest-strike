@@ -174,8 +174,10 @@ screens.proof = () => `<h1>You keep your word</h1>${totals()}
   <h2>Backup</h2><p class="quiet">Your entries live only on this device. Clearing browser data deletes them, so save a backup now and then. Anyone who opens the file can read it.</p>
   <div class="row"><button class="plain" data-do="backup">Save a backup</button><button class="plain" data-do="restore">Restore a backup</button></div>`;
 actions.backup = () => {
-  const a = document.createElement('a'), { pin, ...data } = state;
-  a.href = URL.createObjectURL(new Blob([JSON.stringify(data)], { type: 'application/json' })); a.download = `strike-${today()}.json`; a.click();
+  const { pin, ...data } = state, name = `strike-${today()}.json`;
+  if (window.Android) return Android.saveBackup(name, JSON.stringify(data));
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([JSON.stringify(data)], { type: 'application/json' })); a.download = name; a.click();
   setTimeout(() => URL.revokeObjectURL(a.href), 1000);
 };
 actions.restore = () => {
@@ -283,4 +285,4 @@ if (loadError) {
   actions.reset = () => { if (confirm('Delete the unreadable entries and start fresh?')) { localStorage.removeItem(STORE); location.reload(); } };
 } else { save(); render(); }
 navigator.storage?.persist?.();
-if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
+if ('serviceWorker' in navigator && !window.Android) navigator.serviceWorker.register('sw.js');

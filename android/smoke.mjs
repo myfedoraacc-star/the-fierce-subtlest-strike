@@ -1,0 +1,32 @@
+// Drives the installed debug app on a phone or emulator through adb. Run by the Android check on GitHub.
+import { _android } from 'playwright';
+import assert from 'node:assert/strict';
+import { writeFile } from 'node:fs/promises';
+const [device] = await _android.devices();
+const shot = async n => writeFile(`shot-${n}.png`, await device.screenshot());
+await device.shell('pm grant app.strike.daily android.permission.RECORD_AUDIO');
+await device.shell('am start -n app.strike.daily/.MainActivity');
+const page = await (await device.webView({ pkg: 'app.strike.daily' }, { timeout: 60000 })).page();
+page.setDefaultTimeout(180000);
+page.on('pageerror', e => { console.error('PAGE ERROR', e); process.exitCode = 1; });
+console.log(await page.evaluate(() => navigator.userAgent), await page.evaluate(() => [isSecureContext, CSS.supports('color', 'light-dark(red, blue)')]));
+const click = s => page.evaluate(s => document.querySelector(s).click(), s);
+await page.waitForSelector('.strike'); await shot('today');
+await click('[data-p=Fajr]'); await click('[data-do=done][data-k=body]');
+if (await page.$('[data-do=record]')) { await click('[data-do=record]'); await page.waitForSelector('.left'); await page.waitForTimeout(3000); await click('[data-do=stopRecording]'); await page.waitForSelector('audio'); console.log('recording works'); await click('[data-do=done][data-k=speak]'); }
+await click('nav a[href="#ask"]'); await page.waitForSelector('#q');
+const ask = q => page.evaluate(q => { document.querySelector('#q').value = q; document.querySelector('form.ask').requestSubmit(); }, q);
+let t = Date.now(); await ask('controlling anger'); await page.waitForSelector('article'); console.log('first search', Date.now() - t, 'ms');
+await page.waitForFunction(() => !/still loading/.test(document.querySelector('#meaning').textContent));
+const note = await page.textContent('#meaning'); console.log(note, Date.now() - t, 'ms'); assert.match(note, /by meaning\.$/);
+t = Date.now(); await ask('how do I repent'); await page.waitForSelector('.guide'); console.log('search by meaning', Date.now() - t, 'ms'); await shot('ask');
+await device.shell('svc wifi disable'); await device.shell('svc data disable'); await device.shell('am force-stop app.strike.daily'); await new Promise(r => setTimeout(r, 4000));
+await device.shell('am start -n app.strike.daily/.MainActivity');
+const again = await (await device.webView({ pkg: 'app.strike.daily' }, { timeout: 60000 })).page(); again.setDefaultTimeout(180000);
+await again.waitForSelector('.strike'); assert.match(await again.textContent('[data-p=Fajr]'), /Prayed/); console.log('entries survive a restart');
+await again.evaluate(() => document.querySelector('nav a[href="#ask"]').click()); await again.waitForSelector('#q');
+await again.evaluate(() => { document.querySelector('#q').value = 'patience'; document.querySelector('form.ask').requestSubmit(); }); await again.waitForSelector('article');
+await again.waitForFunction(() => /by meaning\.$|could not/.test(document.querySelector('#meaning').textContent)); const off = await again.textContent('#meaning'); console.log('offline:', off); assert.match(off, /by meaning\.$/);
+await again.evaluate(() => document.querySelector('nav a[href="#proof"]').click()); await again.waitForSelector('[data-do=backup]'); await again.evaluate(() => document.querySelector('[data-do=backup]').click()); await new Promise(r => setTimeout(r, 5000)); await shot('backup');
+console.log((await device.shell('dumpsys activity activities | grep -m1 -i topResumed')).toString());
+await device.close();
